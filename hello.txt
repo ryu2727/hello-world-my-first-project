@@ -1,0 +1,2 @@
+# 例: hello.txt　の内容
+hello, Github!
