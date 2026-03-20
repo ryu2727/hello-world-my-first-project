@@ -4,17 +4,21 @@ from firebase_admin import credentials, firestore
 import json
 
 # --- 1. Firebase初期化（エラーが起きにくい最新の書き方） ---
+# --- Firebase初期化（どんな貼り付け方でも動くように強化版） ---
 if not firebase_admin._apps:
-    # Streamlit Cloud（公開環境）での設定
     if "firebase" in st.secrets:
-        # Secretsの [firebase] セクションをそのまま辞書として読み込む
-        key_dict = dict(st.secrets["firebase"])
-        # 秘密鍵の改行コード（\n）が壊れないように補正する（超重要）
+        # Secretsから文字列を取り出す
+        raw_json = st.secrets["firebase"]["json_data"]
+        # 文字列をPythonで使える辞書に変換する
+        key_dict = json.loads(raw_json)
+        
+        # 秘密鍵の改行補正（これがないとエラーになる）
         if "private_key" in key_dict:
             key_dict["private_key"] = key_dict["private_key"].replace("\\n", "\n")
+            
         cred = credentials.Certificate(key_dict)
-    # ローカル（自分のPC）での設定
     else:
+        # ローカル環境用
         cred = credentials.Certificate("serviceAccountKey.json")
     
     firebase_admin.initialize_app(cred)
